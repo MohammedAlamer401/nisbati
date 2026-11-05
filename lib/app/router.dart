@@ -15,6 +15,7 @@ import '../features/clients/presentation/clients_screen.dart';
 import '../features/collections/presentation/collection_form_screen.dart';
 import '../features/collections/presentation/collections_log_screen.dart';
 import '../features/dashboard/presentation/dashboard_screen.dart';
+import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/onboarding/presentation/biometric_step_screen.dart';
 import '../features/onboarding/presentation/pin_step_screen.dart';
 import '../features/onboarding/presentation/preferences_step_screen.dart';
@@ -38,6 +39,7 @@ abstract final class AppRoutes {
   static const forgotPin = '/lock/forgot';
 
   static const dashboard = '/';
+  static const notifications = '/notifications';
   static const clients = '/clients';
   static const services = '/services';
   static const reports = '/reports';
@@ -137,6 +139,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             GoRoute(
               path: AppRoutes.dashboard,
               builder: (context, state) => const DashboardScreen(),
+              routes: [fullScreen('notifications', NotificationsScreen.new)],
             ),
           ]),
           StatefulShellBranch(routes: [

@@ -66,3 +66,50 @@ class SummaryCard extends StatelessWidget {
     );
   }
 }
+
+/// شريط تنبيه داخل التطبيق بخلفية ملونة خفيفة، كشريط «غير محصّل حتى الآن».
+class NoticeStrip extends StatelessWidget {
+  const NoticeStrip({
+    super.key,
+    required this.icon,
+    required this.text,
+    this.background = AppColors.warningSoft,
+    this.foreground = AppColors.warning,
+    this.trailing,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color background;
+  final Color foreground;
+
+  /// قيمة بارزة في الطرف (مبلغ مثلاً).
+  final String? trailing;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(icon, color: foreground),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text, style: AppTextStyles.label.copyWith(color: foreground))),
+              if (trailing != null)
+                Text(trailing!, style: AppTextStyles.money(AppTextStyles.cardTitle.copyWith(color: foreground))),
+              if (onTap != null) Icon(Icons.chevron_left_rounded, color: foreground),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

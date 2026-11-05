@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أيقونة الإشعار تُشار إليها بالاسم من Dart؛ تُستثنى من تقليص الموارد في الإصدار -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

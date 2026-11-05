@@ -3,7 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/widgets/nisbati_logo.dart';
+import '../core/notifications/notification_service.dart';
 import '../features/auth/application/auth_controller.dart';
+import '../features/notifications/application/reminders_controller.dart';
 import 'router.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
@@ -23,9 +25,14 @@ class _NisbatiAppState extends ConsumerState<NisbatiApp> {
   void initState() {
     super.initState();
     final auth = ref.read(authControllerProvider.notifier);
+    // الضغط على إشعار والتطبيق مفتوح: الموجّه يمرّ بشاشة القفل إن لزم ثم يفتح الشاشة.
+    ref.read(notificationServiceProvider).onOpenRoute = (route) => ref.read(routerProvider).go(route);
     _lifecycle = AppLifecycleListener(
       onHide: auth.onHidden,
-      onResume: auth.onResumed,
+      onResume: () {
+        auth.onResumed();
+        ref.read(remindersControllerProvider).onResumed();
+      },
       onStateChange: (state) {
         // تغطية المحتوى في قائمة التطبيقات الأخيرة (القسم 6.4).
         final obscured = state != AppLifecycleState.resumed;

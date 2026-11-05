@@ -7,11 +7,15 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/formatting/date_formatter.dart';
 import '../../../core/money/money.dart';
+import '../../../core/notifications/notification_service.dart';
+import '../../../core/notifications/permission_flow.dart';
 import '../../../core/security/biometric_service.dart';
 import '../../../core/widgets/app_svg_icon.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/data/auth_repository.dart';
+import '../../notifications/application/notifications_providers.dart';
+import '../../notifications/application/reminders_controller.dart';
 import '../../profile/data/profile_repository.dart';
 import '../data/settings_repository.dart';
 import 'widgets/preference_fields.dart';
@@ -103,6 +107,8 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push(AppRoutes.serviceTypes),
             ),
           ]),
+          const _SectionTitle('الإشعارات'),
+          if (prefs != null) _NotificationsGroup(prefs: prefs),
           const _SectionTitle('البيانات'),
           _Group(children: [
             ListTile(
@@ -292,4 +298,147 @@ class _Value extends StatelessWidget {
       ],
     );
   }
+}
+
+/// قسم «الإشعارات»: المفتاح العام، وإذن الهاتف، وأنواع التذكير، والتنبيه بالدقيقة.
+class _NotificationsGroup extends ConsumerWidget {
+  const _NotificationsGroup({required this.prefs});
+
+  final AppPreferences prefs;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.read(settingsRepositoryProvider);
+    final service = ref.watch(notificationServiceProvider);
+    final permission = ref.watch(notificationPermissionProvider).value;
+    final exact = ref.watch(exactAlarmsProvider).value;
+    final on = prefs.notificationsEnabled;
+    String time(TimeOfDay t) => DateFormatter.time(DateTime(2000, 1, 1, t.hour, t.minute));
+
+    return _Group(children: [
+      SwitchListTile(
+        secondary: const AppSvgIcon(AppSvgIcons.bell),
+        title: const Text('تفعيل الإشعارات'),
+        subtitle: const Text('تذكيرات محلية على الهاتف دون إنترنت'),
+        value: on,
+        onChanged: (value) async {
+          await settings.setNotificationsEnabled(value);
+          if (value && context.mounted) await ensureNotificationPermission(context, ref);
+        },
+      ),
+      ListTile(
+        leading: const Icon(Icons.phonelink_ring_rounded, color: AppColors.primary),
+        title: const Text('إذن الإشعارات في الهاتف'),
+        trailing: _Value(switch (permission) {
+          NotificationPermission.granted => 'مسموح',
+          NotificationPermission.denied => 'غير مسموح',
+          _ => 'غير معروف',
+        }),
+        onTap: () => permission == NotificationPermission.denied
+            ? ensureNotificationPermission(context, ref, force: true)
+            : service.openSystemSettings(),
+      ),
+      if (on) ...[
+        ListTile(
+          leading: const Icon(Icons.pending_actions_rounded, color: AppColors.primary),
+          title: const Text('الخدمات غير المحصّلة'),
+          trailing: _Value(optionLabel(uncollectedReminderOptions, prefs.uncollectedReminderDays)),
+          onTap: () async {
+            final days = await _pickOption(
+              context,
+              'تذكير الخدمات غير المحصّلة',
+              uncollectedReminderOptions,
+              prefs.uncollectedReminderDays,
+            );
+            if (days != null) await settings.setUncollectedReminderDays(days);
+          },
+        ),
+        ListTile(
+          leading: const AppSvgIcon(AppSvgIcons.backup),
+          title: const Text('تذكير النسخ الاحتياطي'),
+          trailing: _Value(optionLabel(backupReminderOptions, prefs.backupReminderDays)),
+          onTap: () async {
+            final days =
+                await _pickOption(context, 'تذكير النسخ الاحتياطي', backupReminderOptions, prefs.backupReminderDays);
+            if (days != null) await settings.setBackupReminderDays(days);
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.schedule_rounded, color: AppColors.primary),
+          title: const Text('وقت التذكيرات'),
+          trailing: _Value(time(prefs.reminderTime)),
+          onTap: () async {
+            final picked = await showTimePicker(context: context, initialTime: prefs.reminderTime);
+            if (picked != null) await settings.setReminderTime(picked);
+          },
+        ),
+        SwitchListTile(
+          secondary: const Icon(Icons.edit_note_rounded, color: AppColors.primary),
+          title: const Text('تذكير يومي بتسجيل الخدمات'),
+          subtitle: Text(prefs.dailyReminderEnabled
+              ? 'كل يوم ${time(prefs.dailyReminderTime)}، إلا إن سجّلت خدمة في يومها'
+              : 'اختياري'),
+          value: prefs.dailyReminderEnabled,
+          onChanged: (value) async {
+            await settings.setDailyReminderEnabled(value);
+            if (value && context.mounted) await ensureNotificationPermission(context, ref);
+          },
+        ),
+        if (prefs.dailyReminderEnabled)
+          ListTile(
+            leading: const Icon(Icons.alarm_rounded, color: AppColors.primary),
+            title: const Text('وقت التذكير اليومي'),
+            trailing: _Value(time(prefs.dailyReminderTime)),
+            onTap: () async {
+              final picked = await showTimePicker(context: context, initialTime: prefs.dailyReminderTime);
+              if (picked != null) await settings.setDailyReminderTime(picked);
+            },
+          ),
+        if (service.supportsExactAlarms)
+          ListTile(
+            leading: const Icon(Icons.timer_outlined, color: AppColors.primary),
+            title: const Text('التنبيه في الدقيقة نفسها'),
+            subtitle: const Text('بدونه قد يتأخر التذكير دقائق قليلة لتوفير البطارية'),
+            trailing: _Value(exact == true ? 'مفعّل' : 'غير مفعّل'),
+            onTap: () async {
+              await service.requestExactAlarms();
+              await ref.read(remindersControllerProvider).resyncAll();
+            },
+          ),
+      ],
+      ListTile(
+        leading: const Icon(Icons.history_rounded, color: AppColors.primary),
+        title: const Text('سجل الإشعارات'),
+        trailing: const Icon(Icons.chevron_left_rounded),
+        onTap: () => context.push(AppRoutes.notifications),
+      ),
+    ]);
+  }
+}
+
+/// قائمة خيارات في ورقة سفلية (قابلة للتمرير على الشاشات القصيرة).
+Future<int?> _pickOption(BuildContext context, String title, List<(int, String)> options, int current) {
+  return showModalBottomSheet<int>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (context) => SafeArea(
+      child: SingleChildScrollView(
+        child: RadioGroup<int>(
+          groupValue: current,
+          onChanged: (value) => Navigator.pop(context, value),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(title, style: AppTextStyles.cardTitle),
+              ),
+              for (final (value, label) in options) RadioListTile<int>(value: value, title: Text(label)),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

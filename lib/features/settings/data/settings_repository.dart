@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/database/app_database.dart';
@@ -11,6 +12,11 @@ class AppPreferences {
     required this.autoLock,
     this.lastBackupAt,
     this.backupReminderDays = 7,
+    this.notificationsEnabled = true,
+    this.uncollectedReminderDays = 7,
+    this.reminderTime = const TimeOfDay(hour: 10, minute: 0),
+    this.dailyReminderEnabled = false,
+    this.dailyReminderTime = const TimeOfDay(hour: 20, minute: 0),
   });
 
   factory AppPreferences.fromMap(Map<String, String> map) {
@@ -21,7 +27,17 @@ class AppPreferences {
       autoLock: Duration(seconds: int.tryParse(value(SettingKeys.autoLockSeconds)) ?? 60),
       lastBackupAt: DateTime.tryParse(map[SettingKeys.lastBackupAt] ?? ''),
       backupReminderDays: int.tryParse(value(SettingKeys.backupReminderDays)) ?? 7,
+      notificationsEnabled: value(SettingKeys.notificationsEnabled) != 'false',
+      uncollectedReminderDays: int.tryParse(value(SettingKeys.uncollectedReminderDays)) ?? 7,
+      reminderTime: _time(value(SettingKeys.reminderTime), 600),
+      dailyReminderEnabled: value(SettingKeys.dailyReminderEnabled) == 'true',
+      dailyReminderTime: _time(value(SettingKeys.dailyReminderTime), 1200),
     );
+  }
+
+  static TimeOfDay _time(String raw, int fallback) {
+    final minutes = (int.tryParse(raw) ?? fallback).clamp(0, 24 * 60 - 1);
+    return TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
   }
 
   final String currencySymbol;
@@ -31,6 +47,19 @@ class AppPreferences {
 
   /// كل كم يوماً يُذكَّر المستخدم بالنسخ الاحتياطي؛ 0 = إيقاف.
   final int backupReminderDays;
+
+  /// المفتاح العام للإشعارات المحلية.
+  final bool notificationsEnabled;
+
+  /// التذكير بالخدمات غير المحصّلة بعد كم يوماً من تاريخها؛ 0 = إيقاف.
+  final int uncollectedReminderDays;
+
+  /// وقت تذكيرَي التحصيل والنسخ الاحتياطي.
+  final TimeOfDay reminderTime;
+
+  /// تذكير يومي اختياري بتسجيل خدمات اليوم.
+  final bool dailyReminderEnabled;
+  final TimeOfDay dailyReminderTime;
 
   /// عدد الأيام منذ آخر نسخة إن حان التذكير (−1 إن لم تُنشأ نسخة قط)، وإلا `null` (القسم 14.4).
   int? backupReminderDue(DateTime now, {required bool hasData}) {
@@ -49,6 +78,18 @@ const backupReminderOptions = [
   (14, 'أسبوعان'),
   (30, 'شهر'),
 ];
+
+/// خيارات تذكير الخدمات غير المحصّلة.
+const uncollectedReminderOptions = [
+  (0, 'إيقاف'),
+  (3, 'بعد 3 أيام'),
+  (7, 'بعد أسبوع'),
+  (14, 'بعد أسبوعين'),
+  (30, 'بعد شهر'),
+];
+
+String optionLabel(List<(int, String)> options, int value) =>
+    options.firstWhere((o) => o.$1 == value, orElse: () => (value, '$value يوماً')).$2;
 
 /// خيارات مهلة القفل التلقائي (القسم 6.4).
 const autoLockOptions = [
@@ -92,6 +133,17 @@ class SettingsRepository {
       write(SettingKeys.autoLockSeconds, '${duration.inSeconds}');
 
   Future<void> setBackupReminderDays(int days) => write(SettingKeys.backupReminderDays, '$days');
+
+  Future<void> setNotificationsEnabled(bool on) => write(SettingKeys.notificationsEnabled, '$on');
+
+  Future<void> setUncollectedReminderDays(int days) => write(SettingKeys.uncollectedReminderDays, '$days');
+
+  Future<void> setReminderTime(TimeOfDay time) => write(SettingKeys.reminderTime, '${time.hour * 60 + time.minute}');
+
+  Future<void> setDailyReminderEnabled(bool on) => write(SettingKeys.dailyReminderEnabled, '$on');
+
+  Future<void> setDailyReminderTime(TimeOfDay time) =>
+      write(SettingKeys.dailyReminderTime, '${time.hour * 60 + time.minute}');
 }
 
 final settingsRepositoryProvider =

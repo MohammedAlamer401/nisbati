@@ -15,6 +15,8 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/period_picker.dart';
 import '../../../core/widgets/summary_card.dart';
 import '../../../core/widgets/user_avatar.dart';
+import '../../notifications/application/notifications_providers.dart';
+import '../../notifications/presentation/notifications_screen.dart';
 import '../../profile/data/profile_repository.dart';
 import '../../reports/data/reports_repository.dart';
 import '../../services/data/services_repository.dart';
@@ -43,6 +45,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final months = ref.watch(recentMonthsProvider).value;
     final latest = ref.watch(latestServicesProvider);
     final hasAnyService = latest.value?.isNotEmpty ?? true;
+    final remindersBlock = ref.watch(remindersBlockProvider);
+    final overdue = ref.watch(overdueServicesCountProvider).value ?? 0;
+    final overdueDays = ref.watch(preferencesProvider).value?.uncollectedReminderDays ?? 0;
 
     return Scaffold(
       body: SafeArea(
@@ -97,6 +102,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               hasOutstanding: !outstanding.isZero,
               onTap: () => context.go(AppRoutes.outstandingServices),
             ),
+            if (overdue > 0) ...[
+              const SizedBox(height: 12),
+              NoticeStrip(
+                icon: Icons.notification_important_rounded,
+                text: '${ArabicPlural.services(overdue)} لم تُحصَّل منذ أكثر من ${ArabicPlural.days(overdueDays)}',
+                onTap: () => context.go(AppRoutes.outstandingServices),
+              ),
+            ],
+            if (hasAnyService && remindersBlock != null) ...[
+              const SizedBox(height: 12),
+              RemindersBlockedStrip(block: remindersBlock),
+            ],
             if (ref.watch(preferencesProvider).value?.backupReminderDue(DateTime.now(), hasData: hasAnyService)
                 case final days?) ...[
               const SizedBox(height: 12),
@@ -168,7 +185,32 @@ class _Header extends ConsumerWidget {
             ],
           ),
         ),
+        const _NotificationsBell(),
       ],
+    );
+  }
+}
+
+/// جرس الإشعارات في رأس الرئيسية، وعليه شارة ما وصل منذ آخر فتح.
+class _NotificationsBell extends ConsumerWidget {
+  const _NotificationsBell();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unseen = ref.watch(unseenRemindersCountProvider);
+    return IconButton(
+      tooltip: 'الإشعارات',
+      style: IconButton.styleFrom(
+        backgroundColor: AppColors.surface,
+        side: const BorderSide(color: AppColors.border),
+        fixedSize: const Size.square(46),
+      ),
+      onPressed: () => context.push(AppRoutes.notifications),
+      icon: Badge(
+        isLabelVisible: unseen > 0,
+        label: Text(unseen > 9 ? '9+' : '$unseen'),
+        child: const AppSvgIcon(AppSvgIcons.bell, size: 24),
+      ),
     );
   }
 }

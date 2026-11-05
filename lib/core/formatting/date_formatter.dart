@@ -34,4 +34,29 @@ abstract final class DateFormatter {
     final now = DateTime.now();
     return DateTime(now.year, now.month, now.day);
   }
+
+  static const weekdays = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+
+  static DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// «اليوم» أو «غداً» أو «أمس» أو `الإثنين 9 نوفمبر` (مع السنة إن اختلفت).
+  static String relativeDay(DateTime d) {
+    final diff = DateTime.utc(d.year, d.month, d.day).difference(_utcDay(today())).inDays;
+    if (diff == 0) return 'اليوم';
+    if (diff == 1) return 'غداً';
+    if (diff == -1) return 'أمس';
+    final sameYear = d.year == DateTime.now().year;
+    return '${weekdays[d.weekday - 1]} ${d.day} ${months[d.month - 1]}${sameYear ? '' : ' ${d.year}'}';
+  }
+
+  static DateTime _utcDay(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+
+  /// `10:30 ص` بنظام 12 ساعة.
+  static String time(DateTime d) {
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    return '$h:${_two(d.minute)} ${d.hour < 12 ? 'ص' : 'م'}';
+  }
+
+  /// «اليوم 10:00 ص».
+  static String dayAndTime(DateTime d) => '${relativeDay(d)} ${time(d)}';
 }

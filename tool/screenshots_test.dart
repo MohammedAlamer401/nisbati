@@ -9,10 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nisbati/core/database/app_database.dart';
 import 'package:nisbati/core/formatting/date_formatter.dart';
 import 'package:nisbati/core/money/money.dart';
+import 'package:nisbati/core/notifications/notification_service.dart';
+import 'package:nisbati/core/notifications/reminder_planner.dart';
 import 'package:nisbati/features/clients/data/clients_repository.dart';
 import 'package:nisbati/features/clients/domain/client_models.dart';
 import 'package:nisbati/features/collections/data/collections_repository.dart';
 import 'package:nisbati/features/collections/domain/collection_models.dart';
+import 'package:nisbati/features/notifications/data/notification_state_repository.dart';
 import 'package:nisbati/features/reports/application/report_builder.dart';
 import 'package:nisbati/features/reports/data/reports_repository.dart';
 import 'package:nisbati/features/reports/export/report_document.dart';
@@ -205,5 +208,68 @@ void main() {
     await _shot('07_dashboard');
     await tapVisible(tester, find.text('الإعدادات'));
     await _shot('08_settings');
+  });
+
+  appTest('notifications', (tester, app) async {
+    _phone(tester);
+    await app.seedExistingUser();
+    final today = DateFormatter.today();
+    final happy = await ClientsRepository(app.db).create(const ClientInput(name: 'مصنع هابي'));
+    for (final (title, daysAgo) in [('تركيب 5 نقاط شبكة', 12), ('صيانة الشبكة', 9), ('تركيب 8 كاميرات', 2)]) {
+      await ServicesRepository(app.db).create(ServiceInput(
+        clientId: happy,
+        serviceTypeId: 1,
+        title: title,
+        serviceDate: today.subtract(Duration(days: daysAgo)),
+        value: Money.tryParse('1000')!,
+        percent: Percent.tryParse('20')!,
+      ));
+    }
+    final now = DateTime.now();
+    await NotificationStateRepository(app.db).writeLog([
+      PlannedReminder(kind: ReminderKind.uncollected, id: 1000, at: now.subtract(const Duration(hours: 5))),
+      PlannedReminder(kind: ReminderKind.backup, id: 2000, at: now.subtract(const Duration(days: 2))),
+      PlannedReminder(kind: ReminderKind.daily, id: 3000, at: now.subtract(const Duration(days: 3))),
+    ]);
+    await app.pump(tester);
+    await enterPin(tester, '482915');
+    await _shot('17_dashboard_bell_badge');
+    await tester.scrollUntilVisible(find.textContaining('لم تُحصَّل منذ'), 150, scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    await _shot('18_dashboard_banners');
+    await tester.scrollUntilVisible(find.byTooltip('الإشعارات'), -300, scrollable: find.byType(Scrollable).first);
+    await settle(tester);
+    await tester.tap(find.byTooltip('الإشعارات'));
+    await settle(tester);
+    await _shot('19_notifications');
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    await tapVisible(tester, find.text('الإعدادات'));
+    await tester.scrollUntilVisible(find.text('سجل الإشعارات'), 200, scrollable: find.byType(Scrollable).last);
+    await settle(tester);
+    await _shot('20_settings_notifications');
+    await tapVisible(tester, find.text('الخدمات غير المحصّلة'));
+    await _shot('21_uncollected_options');
+  });
+
+  appTest('notifications denied', (tester, app) async {
+    _phone(tester);
+    app.notifications.permission = NotificationPermission.denied;
+    await app.seedExistingUser();
+    final client = await ClientsRepository(app.db).create(const ClientInput(name: 'مصنع هابي'));
+    await ServicesRepository(app.db).create(ServiceInput(
+      clientId: client,
+      serviceTypeId: 1,
+      title: 'تركيب 5 نقاط شبكة',
+      serviceDate: DateFormatter.today(),
+      value: Money.tryParse('1000')!,
+      percent: Percent.tryParse('20')!,
+    ));
+    await app.pump(tester);
+    await enterPin(tester, '482915');
+    await _shot('22_dashboard_notifications_denied');
+    await tester.tap(find.byTooltip('الإشعارات'));
+    await settle(tester);
+    await _shot('23_notifications_empty_denied');
   });
 }

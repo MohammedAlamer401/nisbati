@@ -70,7 +70,13 @@ class BackupService {
   final String appVersion;
 
   /// إعدادات خاصة بهذا الجهاز لا تُنقل مع النسخة.
-  static const _deviceSettings = {SettingKeys.onboardingStep, SettingKeys.lastBackupAt};
+  static const _deviceSettings = {
+    SettingKeys.onboardingStep,
+    SettingKeys.lastBackupAt,
+    SettingKeys.notificationsPrompted,
+    SettingKeys.notificationsSeenAt,
+    SettingKeys.notificationLog,
+  };
 
   static const tables = ['user_profiles', 'clients', 'service_types', 'services', 'collections', 'app_settings'];
 

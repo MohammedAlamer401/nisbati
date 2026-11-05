@@ -7,4 +7,11 @@ abstract final class ArabicPlural {
         <= 10 => '$count خدمات',
         _ => '$count خدمة',
       };
+
+  static String days(int count) => switch (count) {
+        1 => 'يوم',
+        2 => 'يومين',
+        <= 10 => '$count أيام',
+        _ => '$count يوماً',
+      };
 }

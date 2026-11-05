@@ -23,10 +23,11 @@ abstract final class AppSvgIcons {
   static const lock = '$_base/lock.svg';
   static const fingerprint = '$_base/fingerprint.svg';
   static const logout = '$_base/logout.svg';
+  static const bell = '$_base/bell.svg';
 
   static const all = [
     home, clients, services, reports, settings, add, search, collections, calendar,
-    check, edit, delete, export, backup, profile, lock, fingerprint, logout,
+    check, edit, delete, export, backup, profile, lock, fingerprint, logout, bell,
   ];
 }
 

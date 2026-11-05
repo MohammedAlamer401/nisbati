@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nisbati/app/app.dart';
 import 'package:nisbati/core/database/app_database.dart';
+import 'package:nisbati/core/notifications/notification_service.dart';
 import 'package:nisbati/core/security/biometric_service.dart';
 import 'package:nisbati/core/security/pin_hasher.dart';
 import 'package:nisbati/core/security/secure_store.dart';
@@ -14,6 +15,8 @@ import 'package:nisbati/features/auth/data/auth_repository.dart';
 import 'package:nisbati/features/profile/data/profile_repository.dart';
 import 'package:nisbati/features/settings/data/settings_repository.dart';
 import 'package:nisbati/features/splash/presentation/splash_screen.dart';
+
+import 'fakes.dart';
 
 class FakeBiometricService implements BiometricService {
   FakeBiometricService({this.available = BiometricAvailability.available, this.result = BiometricResult.success});
@@ -34,14 +37,16 @@ class FakeBiometricService implements BiometricService {
 
 /// تطبيق كامل بقاعدة في الذاكرة وتخزين آمن وهمي وبصمة وهمية.
 class TestApp {
-  TestApp({FakeBiometricService? biometric})
+  TestApp({FakeBiometricService? biometric, FakeNotificationService? notifications})
       : biometric = biometric ?? FakeBiometricService(),
+        notifications = notifications ?? FakeNotificationService(),
         db = AppDatabase(NativeDatabase.memory()),
         store = MemorySecureStore();
 
   final AppDatabase db;
   final MemorySecureStore store;
   final FakeBiometricService biometric;
+  final FakeNotificationService notifications;
 
   static const hasher = PinHasher(iterations: 1000, useIsolate: false);
 
@@ -63,6 +68,7 @@ class TestApp {
         secureStoreProvider.overrideWithValue(store),
         pinHasherProvider.overrideWithValue(hasher),
         biometricServiceProvider.overrideWithValue(biometric),
+        notificationServiceProvider.overrideWithValue(notifications),
         appInitProvider.overrideWith((ref) async {}),
       ],
       child: const NisbatiApp(),
@@ -81,9 +87,10 @@ void appTest(
   String description,
   Future<void> Function(WidgetTester tester, TestApp app) body, {
   FakeBiometricService? biometric,
+  FakeNotificationService? notifications,
 }) {
   testWidgets(description, (tester) async {
-    final app = TestApp(biometric: biometric);
+    final app = TestApp(biometric: biometric, notifications: notifications);
     await body(tester, app);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));

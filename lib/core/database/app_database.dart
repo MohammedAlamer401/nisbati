@@ -18,12 +18,29 @@ abstract final class SettingKeys {
   static const backupReminderDays = 'backup_reminder_days';
   static const onboardingStep = 'onboarding_step';
 
+  // الإشعارات (تفضيلات تُنقل مع النسخة الاحتياطية).
+  static const notificationsEnabled = 'notifications_enabled';
+  static const uncollectedReminderDays = 'uncollected_reminder_days';
+  static const reminderTime = 'reminder_time_minutes';
+  static const dailyReminderEnabled = 'daily_reminder_enabled';
+  static const dailyReminderTime = 'daily_reminder_time_minutes';
+
+  // الإشعارات (حالة خاصة بهذا الجهاز).
+  static const notificationsPrompted = 'notifications_prompted';
+  static const notificationsSeenAt = 'notifications_seen_at';
+  static const notificationLog = 'notification_log';
+
   static const defaults = {
     currencySymbol: 'د.ل',
     defaultCommissionBp: '2000',
     autoLockSeconds: '60',
     secureScreen: 'false',
     backupReminderDays: '7',
+    notificationsEnabled: 'true',
+    uncollectedReminderDays: '7',
+    reminderTime: '600',
+    dailyReminderEnabled: 'false',
+    dailyReminderTime: '1200',
   };
 }
 

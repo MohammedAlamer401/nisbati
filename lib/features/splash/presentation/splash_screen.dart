@@ -5,7 +5,10 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/widgets/nisbati_logo.dart';
+import '../../../app/router.dart';
+import '../../../core/notifications/notification_service.dart';
 import '../../auth/application/auth_controller.dart';
+import '../../notifications/application/reminders_controller.dart';
 import 'splash_illustration.dart';
 
 /// تهيئة التطبيق: فتح قاعدة البيانات وتنفيذ البذور عند أول تشغيل.
@@ -42,9 +45,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       await minimum;
       // تحديد الوجهة (الترحيب / القفل) يغيّر حالة الدخول، والموجّه ينقل تلقائياً.
       await ref.read(authControllerProvider.notifier).initialize();
+      // مزامنة التذكيرات مع البيانات في كل تشغيل (لا تؤخر الدخول).
+      _startReminders();
     } catch (_) {
       ref.invalidate(appInitProvider);
       if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  /// يبدأ مزامنة التذكيرات، وإن فُتح التطبيق من إشعار ينتقل لشاشته (بعد فتح القفل).
+  Future<void> _startReminders() async {
+    final router = ref.read(routerProvider);
+    final service = ref.read(notificationServiceProvider);
+    try {
+      await ref.read(remindersControllerProvider).start();
+      final route = await service.launchRoute();
+      if (route != null) router.go(route);
+    } catch (_) {
+      // فشل الإشعارات لا يمنع استخدام التطبيق.
     }
   }
 

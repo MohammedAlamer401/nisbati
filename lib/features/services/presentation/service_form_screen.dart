@@ -10,6 +10,7 @@ import '../../../core/formatting/currency_formatter.dart';
 import '../../../core/formatting/date_formatter.dart';
 import '../../../core/money/commission.dart';
 import '../../../core/money/money.dart';
+import '../../../core/notifications/permission_flow.dart';
 import '../../../core/widgets/confirm_dialog.dart';
 import '../../../core/widgets/labeled_field.dart';
 import '../../../core/widgets/money_field.dart';
@@ -162,6 +163,9 @@ class _ServiceFormScreenState extends ConsumerState<ServiceFormScreen> {
         await repo.update(widget.serviceId!, input);
       } else {
         final id = await repo.create(input);
+        if (!mounted) return;
+        // أول حاجة فعلية للتذكيرات: يُطلب إذن الإشعارات مرة واحدة دون إلحاح.
+        await ensureNotificationPermission(context, ref, quiet: true);
         if (!mounted) return;
         setState(() => _dirty = false);
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ الخدمة بنجاح')));
