@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -166,7 +167,7 @@ class BackupService {
 
     // الصورة بعد نجاح المعاملة.
     await _profiles.deleteAllPhotos();
-    if (parsed.photo != null && rows('user_profiles').isNotEmpty) {
+    if (!kIsWeb && parsed.photo != null && rows('user_profiles').isNotEmpty) {
       final temp = File('${(await _documentsDirectory()).path}/restore_photo.jpg');
       await temp.writeAsBytes(parsed.photo!, flush: true);
       await _profiles.setPhoto(temp, touch: false);

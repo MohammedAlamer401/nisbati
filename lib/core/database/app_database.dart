@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
-import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'executor_native.dart' if (dart.library.js_interop) 'executor_web.dart';
 import 'tables.dart';
 
 export 'tables.dart';
@@ -58,7 +58,7 @@ const defaultServiceTypes = [
   tables: [UserProfiles, Clients, ServiceTypes, Services, Collections, AppSettings],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'nisbati'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? openAppExecutor());
 
   @override
   int get schemaVersion => 1;

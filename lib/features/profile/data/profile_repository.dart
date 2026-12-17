@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -78,13 +79,15 @@ class ProfileRepository {
   }
 
   Future<File?> photoFile(String? relative) async {
-    if (relative == null) return null;
+    // الصور تُحفظ كملفات على الجهاز، ولا مجلد للتطبيق على الويب.
+    if (kIsWeb || relative == null) return null;
     final file = File('${(await _documentsDirectory()).path}/$relative');
     return await file.exists() ? file : null;
   }
 
   /// يحذف مجلد الصور كاملاً (عند المسح الكامل).
   Future<void> deleteAllPhotos() async {
+    if (kIsWeb) return;
     final folder = Directory('${(await _documentsDirectory()).path}/$_photoFolder');
     if (await folder.exists()) await folder.delete(recursive: true);
   }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -69,6 +70,12 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   File? get _shownPhoto => _newPhoto ?? (_removePhoto ? null : widget.initialPhoto);
 
   Future<void> _pickPhoto() async {
+    if (kIsWeb) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('الصورة الشخصية متاحة في تطبيق الهاتف فقط')),
+      );
+      return;
+    }
     final choice = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,

@@ -50,3 +50,11 @@ dart run flutter_launcher_icons
 **الإعداد:** في [codemagic.io](https://codemagic.io/apps) → Add application → GitHub → اختر المستودع → Codemagic يقرأ `codemagic.yaml` تلقائياً.
 
 **TestFlight يحتاج:** حساب Apple Developer، ومفتاح App Store Connect API مضافاً في Codemagic باسم `Nisbati ASC`، وتسجيل معرّف الحزمة `ly.nisbati.nisbati` في App Store Connect.
+
+## نسخة الويب (PWA للتجربة على الآيفون)
+
+نفس التطبيق يُبنى كتطبيق ويب يُثبَّت على الشاشة الرئيسية (Safari ← مشاركة ← «إضافة إلى الشاشة الرئيسية»)، منشور على GitHub Pages: https://mohammedalamer401.github.io/nisbati/
+
+- التحديث: `bash tool/deploy_pages.sh` (يبني ثم ينشر إلى فرع `gh-pages`).
+- التخزين: SQLite (wasm) في IndexedDB داخل المتصفح عبر `lib/core/database/executor_web.dart`، والملف `web/sqlite3.wasm` يطابق إصدار حزمة sqlite3. بيانات الويب منفصلة عن بيانات الهاتف.
+- غير متاح على الويب: الصورة الشخصية، ونسخة الأمان قبل الاستعادة، وإشعارات التذكير والبصمة.
