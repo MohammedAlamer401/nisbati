@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:math';
 
+import 'package:cryptography/cryptography.dart' show Hmac, Pbkdf2;
 import 'package:cryptography/dart.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// ناتج تجزئة سرّ (رمز أو رمز استرداد) مع الملح وعدد التكرارات.
@@ -40,11 +42,21 @@ class PinHasher {
   }
 
   Future<List<int>> _run(String secret, List<int> salt, int iterations) {
-    if (!useIsolate) return _derive(secret, salt, iterations);
+    // الويب: لا Isolate حقيقي، و210 آلاف تكرار بـDart الصرف تجمّد المتصفح (آيفون خصوصًا).
+    // لذلك تُحسب بـWeb Crypto الأصلي في المتصفح، والناتج PBKDF2 قياسي مطابق.
+    if (!useIsolate || kIsWeb) return _derive(secret, salt, iterations);
     return Isolate.run(() => _derive(secret, salt, iterations));
   }
 
   static Future<List<int>> _derive(String secret, List<int> salt, int iterations) async {
+    if (kIsWeb) {
+      final key = await Pbkdf2(
+        macAlgorithm: Hmac.sha256(),
+        iterations: iterations,
+        bits: 256,
+      ).deriveKeyFromPassword(password: secret, nonce: salt);
+      return key.extractBytes();
+    }
     final pbkdf2 = DartPbkdf2(
       macAlgorithm: DartHmac(const DartSha256()),
       iterations: iterations,
