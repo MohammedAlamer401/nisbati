@@ -55,7 +55,7 @@ class SettingsScreen extends ConsumerWidget {
           const _SectionTitle('الأمان'),
           _Group(children: [
             SwitchListTile(
-              secondary: const AppSvgIcon(AppSvgIcons.fingerprint),
+              secondary: const AppIconBadge(AppSvgIcons.fingerprint),
               title: const Text('الدخول بالبصمة'),
               subtitle: biometric == null || biometric.$2 == BiometricAvailability.available
                   ? null
@@ -68,19 +68,19 @@ class SettingsScreen extends ConsumerWidget {
                   : (on) => _toggleBiometric(context, ref, on),
             ),
             ListTile(
-              leading: const AppSvgIcon(AppSvgIcons.lock),
+              leading: const AppIconBadge(AppSvgIcons.lock),
               title: const Text('القفل التلقائي'),
               trailing: _Value(prefs == null ? '' : autoLockLabel(prefs.autoLock)),
               onTap: prefs == null ? null : () => _pickAutoLock(context, ref, prefs.autoLock),
             ),
             ListTile(
-              leading: const Icon(Icons.password_rounded, color: AppColors.primary),
+              leading: const AppIconBadge(AppSvgIcons.lock),
               title: const Text('تغيير الرمز السري'),
               trailing: const Icon(Icons.chevron_left_rounded),
               onTap: () => context.push(AppRoutes.changePin),
             ),
             ListTile(
-              leading: const Icon(Icons.key_rounded, color: AppColors.primary),
+              leading: const AppIconBadge(AppSvgIcons.lock),
               title: const Text('رمز استرداد جديد'),
               trailing: const Icon(Icons.chevron_left_rounded),
               onTap: () => context.push(AppRoutes.newRecoveryCode),
@@ -89,19 +89,19 @@ class SettingsScreen extends ConsumerWidget {
           const _SectionTitle('الحسابات'),
           _Group(children: [
             ListTile(
-              leading: const AppSvgIcon(AppSvgIcons.collections),
+              leading: const AppIconBadge(AppSvgIcons.collections),
               title: const Text('العملة'),
               trailing: _Value(prefs?.currencySymbol ?? ''),
               onTap: prefs == null ? null : () => _editCurrency(context, ref, prefs.currencySymbol),
             ),
             ListTile(
-              leading: const AppSvgIcon(AppSvgIcons.reports),
+              leading: const AppIconBadge(AppSvgIcons.reports),
               title: const Text('النسبة الافتراضية'),
               trailing: _Value(prefs == null ? '' : '${prefs.defaultCommission.toPlainString()}%'),
               onTap: prefs == null ? null : () => _editPercent(context, ref, prefs.defaultCommission),
             ),
             ListTile(
-              leading: const AppSvgIcon(AppSvgIcons.services),
+              leading: const AppIconBadge(AppSvgIcons.services),
               title: const Text('أنواع الخدمات'),
               trailing: const Icon(Icons.chevron_left_rounded),
               onTap: () => context.push(AppRoutes.serviceTypes),
@@ -112,7 +112,7 @@ class SettingsScreen extends ConsumerWidget {
           const _SectionTitle('البيانات'),
           _Group(children: [
             ListTile(
-              leading: const AppSvgIcon(AppSvgIcons.backup),
+              leading: const AppIconBadge(AppSvgIcons.backup),
               title: const Text('النسخ الاحتياطي والاستعادة'),
               subtitle: Text(
                 prefs?.lastBackupAt == null
@@ -126,7 +126,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           _Group(children: [
             ListTile(
-              leading: const AppSvgIcon(AppSvgIcons.logout),
+              leading: const AppIconBadge(AppSvgIcons.logout),
               title: const Text('قفل التطبيق الآن'),
               onTap: () => ref.read(authControllerProvider.notifier).lock(),
             ),
@@ -317,7 +317,7 @@ class _NotificationsGroup extends ConsumerWidget {
 
     return _Group(children: [
       SwitchListTile(
-        secondary: const AppSvgIcon(AppSvgIcons.bell),
+        secondary: const AppIconBadge(AppSvgIcons.bell),
         title: const Text('تفعيل الإشعارات'),
         subtitle: const Text('تذكيرات محلية على الهاتف دون إنترنت'),
         value: on,
@@ -327,7 +327,7 @@ class _NotificationsGroup extends ConsumerWidget {
         },
       ),
       ListTile(
-        leading: const Icon(Icons.phonelink_ring_rounded, color: AppColors.primary),
+        leading: const AppIconBadge(AppSvgIcons.phone),
         title: const Text('إذن الإشعارات في الهاتف'),
         trailing: _Value(switch (permission) {
           NotificationPermission.granted => 'مسموح',
@@ -340,7 +340,7 @@ class _NotificationsGroup extends ConsumerWidget {
       ),
       if (on) ...[
         ListTile(
-          leading: const Icon(Icons.pending_actions_rounded, color: AppColors.primary),
+          leading: const AppIconBadge(AppSvgIcons.clock),
           title: const Text('الخدمات غير المحصّلة'),
           trailing: _Value(optionLabel(uncollectedReminderOptions, prefs.uncollectedReminderDays)),
           onTap: () async {
@@ -354,7 +354,7 @@ class _NotificationsGroup extends ConsumerWidget {
           },
         ),
         ListTile(
-          leading: const AppSvgIcon(AppSvgIcons.backup),
+          leading: const AppIconBadge(AppSvgIcons.backup),
           title: const Text('تذكير النسخ الاحتياطي'),
           trailing: _Value(optionLabel(backupReminderOptions, prefs.backupReminderDays)),
           onTap: () async {
@@ -364,7 +364,7 @@ class _NotificationsGroup extends ConsumerWidget {
           },
         ),
         ListTile(
-          leading: const Icon(Icons.schedule_rounded, color: AppColors.primary),
+          leading: const AppIconBadge(AppSvgIcons.clock),
           title: const Text('وقت التذكيرات'),
           trailing: _Value(time(prefs.reminderTime)),
           onTap: () async {
@@ -373,7 +373,7 @@ class _NotificationsGroup extends ConsumerWidget {
           },
         ),
         SwitchListTile(
-          secondary: const Icon(Icons.edit_note_rounded, color: AppColors.primary),
+          secondary: const AppIconBadge(AppSvgIcons.edit),
           title: const Text('تذكير يومي بتسجيل الخدمات'),
           subtitle: Text(prefs.dailyReminderEnabled
               ? 'كل يوم ${time(prefs.dailyReminderTime)}، إلا إن سجّلت خدمة في يومها'
@@ -386,7 +386,7 @@ class _NotificationsGroup extends ConsumerWidget {
         ),
         if (prefs.dailyReminderEnabled)
           ListTile(
-            leading: const Icon(Icons.alarm_rounded, color: AppColors.primary),
+            leading: const AppIconBadge(AppSvgIcons.alarm),
             title: const Text('وقت التذكير اليومي'),
             trailing: _Value(time(prefs.dailyReminderTime)),
             onTap: () async {
@@ -396,7 +396,7 @@ class _NotificationsGroup extends ConsumerWidget {
           ),
         if (service.supportsExactAlarms)
           ListTile(
-            leading: const Icon(Icons.timer_outlined, color: AppColors.primary),
+            leading: const AppIconBadge(AppSvgIcons.timer),
             title: const Text('التنبيه في الدقيقة نفسها'),
             subtitle: const Text('بدونه قد يتأخر التذكير دقائق قليلة لتوفير البطارية'),
             trailing: _Value(exact == true ? 'مفعّل' : 'غير مفعّل'),
@@ -407,7 +407,7 @@ class _NotificationsGroup extends ConsumerWidget {
           ),
       ],
       ListTile(
-        leading: const Icon(Icons.history_rounded, color: AppColors.primary),
+        leading: const AppIconBadge(AppSvgIcons.history),
         title: const Text('سجل الإشعارات'),
         trailing: const Icon(Icons.chevron_left_rounded),
         onTap: () => context.push(AppRoutes.notifications),
