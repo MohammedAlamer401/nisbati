@@ -11,6 +11,7 @@ import '../../../core/notifications/notification_service.dart';
 import '../../../core/notifications/permission_flow.dart';
 import '../../../core/security/biometric_service.dart';
 import '../../../core/widgets/app_svg_icon.dart';
+import '../../../core/widgets/settings_kit.dart';
 import '../../../core/widgets/user_avatar.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../auth/data/auth_repository.dart';
@@ -37,12 +38,13 @@ class SettingsScreen extends ConsumerWidget {
     final prefs = ref.watch(preferencesProvider).value;
     final biometric = ref.watch(biometricSettingProvider).value;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('الإعدادات')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-        children: [
+    return SettingsPage(
+      title: 'الإعدادات',
+      footer: Text('نسبتي — الإصدار 1.0.0', style: AppTextStyles.caption, textAlign: TextAlign.center),
+      children: [
+          const SizedBox(height: 12),
           Card(
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
               leading: const CurrentUserAvatar(radius: 26),
@@ -123,7 +125,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.push(AppRoutes.backup),
             ),
           ]),
-          const SizedBox(height: 16),
+          const SizedBox(height: 22),
           _Group(children: [
             ListTile(
               leading: const AppIconBadge(AppSvgIcons.logout),
@@ -131,10 +133,7 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => ref.read(authControllerProvider.notifier).lock(),
             ),
           ]),
-          const SizedBox(height: 16),
-          Text('نسبتي — الإصدار 1.0.0', style: AppTextStyles.caption, textAlign: TextAlign.center),
-        ],
-      ),
+      ],
     );
   }
 
@@ -256,8 +255,11 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 20, 8, 8),
-      child: Text(text, style: AppTextStyles.label.copyWith(color: AppColors.textSecondary)),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 22, 8, 10),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: SettingsStyle.muted(context)),
+      ),
     );
   }
 }
@@ -268,19 +270,7 @@ class _Group extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) const Divider(indent: 56),
-            child,
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SettingsSection(gap: 0, children: children);
 }
 
 class _Value extends StatelessWidget {
