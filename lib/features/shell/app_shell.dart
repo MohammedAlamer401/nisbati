@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/app_svg_icon.dart';
+import '../../core/widgets/settings_kit.dart';
 
 /// الصدفة الرئيسية مع شريط التنقل السفلي (القسم 9.2).
 ///
@@ -43,7 +44,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: GlassNavBar(
         selectedIndex: navigationShell.currentIndex,
         destinations: destinations,
         onDestinationSelected: (index) => navigationShell.goBranch(
