@@ -198,7 +198,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
             title: 'مستحقاتي من هذا العميل',
             value: money(summary.collection.commission),
             subtitle: '${ArabicPlural.services(summary.serviceCount)} · قيمة الخدمات ${money(summary.totalValue)}',
-            icon: Icons.account_balance_wallet_rounded,
+            icon: AppSvgIcons.wallet,
             large: true,
           ),
           const SizedBox(height: 12),
@@ -208,7 +208,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                 child: SummaryCard(
                   title: 'المحصّل',
                   value: money(summary.collection.collected),
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: AppSvgIcons.check,
                   accent: AppColors.success,
                 ),
               ),
@@ -217,7 +217,7 @@ class _ClientDetailsScreenState extends ConsumerState<ClientDetailsScreen> {
                 child: SummaryCard(
                   title: 'المتبقي',
                   value: money(summary.collection.remaining),
-                  icon: Icons.schedule_rounded,
+                  icon: AppSvgIcons.clock,
                   accent: AppColors.warning,
                 ),
               ),

@@ -86,6 +86,7 @@ void main() {
 
   appTest('الرئيسية الفارغة تعرض «أضف أول خدمة» دون رسم بياني', (tester, app) async {
     await unlock(tester, app);
+    await tester.scrollUntilVisible(find.text('لا توجد خدمات بعد'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('لا توجد خدمات بعد'), findsOneWidget);
     expect(find.text('المستحقات حسب الشهر'), findsNothing);
     expect(find.text('لا مستحقات غير محصّلة'), findsOneWidget);

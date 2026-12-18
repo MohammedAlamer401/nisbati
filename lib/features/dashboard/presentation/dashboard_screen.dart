@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_icons.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/formatting/arabic_plural.dart';
 import '../../../core/formatting/currency_formatter.dart';
@@ -69,7 +68,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               title: 'مستحقاتي خلال الفترة',
               value: money(totals.collection.commission),
               subtitle: totals.count == 0 ? 'لا خدمات في هذه الفترة' : '${ArabicPlural.services(totals.count)} في هذه الفترة',
-              icon: AppIcons.collection,
+              icon: AppSvgIcons.wallet,
               large: true,
             ),
             const SizedBox(height: 12),
@@ -79,7 +78,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   child: SummaryCard(
                     title: 'المحصّل منها',
                     value: money(totals.collection.collected),
-                    icon: AppIcons.check,
+                    icon: AppSvgIcons.check,
                     accent: AppColors.success,
                   ),
                 ),
@@ -88,7 +87,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   child: SummaryCard(
                     title: 'المتبقي منها',
                     value: money(totals.collection.remaining),
-                    icon: Icons.schedule_rounded,
+                    icon: AppSvgIcons.clock,
                     accent: AppColors.warning,
                   ),
                 ),
@@ -105,7 +104,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             if (overdue > 0) ...[
               const SizedBox(height: 12),
               NoticeStrip(
-                icon: Icons.notification_important_rounded,
+                icon: AppSvgIcons.bellActive,
                 text: '${ArabicPlural.services(overdue)} لم تُحصَّل منذ أكثر من ${ArabicPlural.days(overdueDays)}',
                 onTap: () => context.go(AppRoutes.outstandingServices),
               ),
@@ -151,7 +150,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               const SizedBox(height: 6),
               FilledButton.icon(
                 onPressed: () => context.push(AppRoutes.newService()),
-                icon: const Icon(Icons.add_rounded),
+                icon: const AppSvgIcon.themed(AppSvgIcons.add, size: 22),
                 label: const Text('إضافة خدمة'),
               ),
             ],
@@ -229,7 +228,7 @@ class _BackupReminder extends StatelessWidget {
         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
         child: Row(
           children: [
-            const Icon(Icons.cloud_off_rounded, color: AppColors.warning),
+            const AppIconBadge(AppSvgIcons.cloudOff, size: 34, color: AppBadgeColors.orange),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -265,8 +264,9 @@ class _OutstandingStrip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Icon(
-                hasOutstanding ? Icons.pending_actions_rounded : Icons.verified_rounded,
+              AppIconBadge(
+                hasOutstanding ? AppSvgIcons.clock : AppSvgIcons.check,
+                size: 34,
                 color: hasOutstanding ? AppColors.warning : AppColors.success,
               ),
               const SizedBox(width: 10),

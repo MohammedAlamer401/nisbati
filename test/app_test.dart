@@ -191,6 +191,7 @@ void main() {
       expect(find.text('لا يوجد عملاء بعد'), findsOneWidget);
 
       await tapVisible(tester, find.text('الرئيسية'));
+      await tester.scrollUntilVisible(find.text('أضف أول خدمة'), 200, scrollable: find.byType(Scrollable).first);
       await tapVisible(tester, find.text('أضف أول خدمة'));
       expect(find.text('إضافة خدمة جديدة'), findsOneWidget);
     });

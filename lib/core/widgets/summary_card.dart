@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
+import 'app_svg_icon.dart';
 
 /// بطاقة ملخص: عنوان صغير، وقيمة واضحة، ووصف اختياري (القسم 11).
 class SummaryCard extends StatelessWidget {
@@ -18,7 +19,8 @@ class SummaryCard extends StatelessWidget {
   final String title;
   final String value;
   final String? subtitle;
-  final IconData? icon;
+  /// مسار من [AppSvgIcons]، يظهر في شارة دائرية بلون [accent].
+  final String? icon;
   final Color accent;
   final bool large;
 
@@ -33,8 +35,8 @@ class SummaryCard extends StatelessWidget {
             Row(
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 18, color: accent),
-                  const SizedBox(width: 6),
+                  AppIconBadge(icon!, size: 30, color: accent),
+                  const SizedBox(width: 8),
                 ],
                 Expanded(
                   child: Text(
@@ -79,7 +81,7 @@ class NoticeStrip extends StatelessWidget {
     this.onTap,
   });
 
-  final IconData icon;
+  final String icon;
   final String text;
   final Color background;
   final Color foreground;
@@ -100,7 +102,7 @@ class NoticeStrip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              Icon(icon, color: foreground),
+              AppSvgIcon(icon, size: 24, color: foreground),
               const SizedBox(width: 10),
               Expanded(child: Text(text, style: AppTextStyles.label.copyWith(color: foreground))),
               if (trailing != null)

@@ -90,7 +90,7 @@ class RemindersBlockedStrip extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return NoticeStrip(
-      icon: Icons.notifications_off_rounded,
+      icon: AppSvgIcons.bellOff,
       text: block == RemindersBlock.disabled
           ? 'الإشعارات متوقفة من الإعدادات، فلن تصلك التذكيرات'
           : 'الإشعارات غير مسموحة على الهاتف، فلن تصلك التذكيرات',
