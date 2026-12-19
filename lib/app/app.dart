@@ -9,6 +9,8 @@ import '../features/notifications/application/reminders_controller.dart';
 import 'router.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
+import '../core/widgets/settings_kit.dart';
+import 'web_chrome_stub.dart' if (dart.library.js_interop) 'web_chrome_web.dart';
 
 class NisbatiApp extends ConsumerStatefulWidget {
   const NisbatiApp({super.key});
@@ -54,7 +56,7 @@ class _NisbatiAppState extends ConsumerState<NisbatiApp> {
     return MaterialApp.router(
       title: 'نسبتي',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: applyGlassTheme(AppTheme.light()),
       routerConfig: ref.watch(routerProvider),
       // العربية فقط؛ الاتجاه RTL يأتي من اللغة تلقائياً.
       locale: const Locale('ar', 'LY'),
@@ -62,7 +64,13 @@ class _NisbatiAppState extends ConsumerState<NisbatiApp> {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) => Stack(
         children: [
-          child!,
+          Builder(builder: (context) {
+            // الهوية الزجاجية: خلفية متدرجة خلف كل الصفحات، وشريط الحالة يتبع وضع التطبيق.
+            SettingsStyle.glass = true;
+            final theme = Theme.of(context);
+            setAppChrome(GlassBackdrop.topHex(theme.brightness == Brightness.dark, theme.colorScheme.primary));
+            return GlassBackdrop(child: child ?? const SizedBox.shrink());
+          }),
           if (_obscured && unlocked)
             const Positioned.fill(
               child: ColoredBox(
